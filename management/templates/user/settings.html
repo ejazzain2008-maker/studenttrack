@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-4" style="max-width: 700px;">
+  <div class="glass-container">
+    <h3 class="fw-bold text-primary mb-4"><i class="fas fa-cog me-2"></i> Account Settings</h3>
+    
+    <!-- Theme Settings Block -->
+    <div class="p-3 border rounded mb-4 d-flex justify-content-between align-items-center">
+      <div>
+        <h6 class="fw-bold mb-1">Interface Dark Theme</h6>
+        <p class="text-muted small mb-0">Toggle dark mode backgrounds and text colors.</p>
+      </div>
+      <button id="theme-toggle-settings" class="btn btn-outline-secondary rounded-pill px-4">
+        Toggle Mode
+      </button>
+    </div>
+
+    <!-- Security & Password Block -->
+    <div class="p-3 border rounded mb-4 d-flex justify-content-between align-items-center">
+      <div>
+        <h6 class="fw-bold mb-1">Account Security</h6>
+        <p class="text-muted small mb-0">Update your account login password periodically.</p>
+      </div>
+      <a href="{% url 'change_password' %}" class="btn btn-primary px-4">Change Password</a>
+    </div>
+
+    <!-- Profile Summary Info -->
+    <div class="p-3 border rounded">
+      <h6 class="fw-bold mb-3 border-bottom pb-2">Logged in Account Details</h6>
+      <table class="table table-sm table-borderless align-middle mb-0 text-color small">
+        <tbody>
+          <tr>
+            <td class="text-muted" style="width: 150px;">Username:</td>
+            <td class="fw-bold">@{{ request.user.username }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Account Email:</td>
+            <td>{{ request.user.email }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Active Role:</td>
+            <td><span class="badge bg-secondary">{{ request.user.get_role_display }}</span></td>
+          </tr>
+          <tr>
+            <td class="text-muted">Superuser status:</td>
+            <td>{{ request.user.is_superuser|yesno:"Yes,No" }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Enable settings specific theme toggle button action
+    const btnToggle = document.getElementById('theme-toggle-settings');
+    if (btnToggle) {
+      btnToggle.addEventListener('click', function() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        
+        // Update header icon too
+        const icon = document.querySelector('#theme-toggle i');
+        if (icon) {
+          icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

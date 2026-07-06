@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Title -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+      <h2 class="fw-bold"><i class="fas fa-users-cog text-primary me-2"></i> User Management</h2>
+      <p class="text-muted">Register, edit, or delete platform accounts and configure system access privileges.</p>
+    </div>
+    <div class="col-md-6 d-flex justify-content-end">
+      <a href="{% url 'user_create' %}" class="btn btn-gradient btn-lg"><i class="fas fa-plus-circle me-2"></i> Register New User</a>
+    </div>
+  </div>
+
+  <!-- Filter & Search Controls -->
+  <div class="glass-container mb-4">
+    <form action="{% url 'user_management' %}" method="GET" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-secondary">Search Users</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-search text-muted"></i></span>
+          <input type="text" name="search" class="form-control border-start-0" placeholder="Username, email, or name..." value="{{ search_query }}">
+        </div>
+      </div>
+      
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold text-secondary">Filter by Authority Role</label>
+        <select name="role" class="form-select">
+          <option value="">All Authority Roles</option>
+          <option value="ADMIN" {% if role_filter == 'ADMIN' %}selected{% endif %}>Administrators</option>
+          <option value="STUDENT" {% if role_filter == 'STUDENT' %}selected{% endif %}>Student/Users</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold text-secondary">Filter by Course</label>
+        <select name="course" class="form-select">
+          <option value="">All Courses</option>
+          {% for code, name in courses %}
+            <option value="{{ code }}" {% if course_filter == code %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <div class="col-md-2 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-gradient w-100"><i class="fas fa-filter me-1"></i> Filter</button>
+        <a href="{% url 'user_management' %}" class="btn btn-outline-secondary"><i class="fas fa-sync-alt"></i></a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Users Table List -->
+  <div class="glass-container">
+    <h4 class="fw-bold mb-3 text-secondary">Registered Platform Accounts ({{ users|length }})</h4>
+    
+    {% if users %}
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Profile User</th>
+              <th>Roll Number</th>
+              <th>Course</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for usr in users %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    {% if usr.profile_picture %}
+                      <img src="{{ usr.profile_picture.url }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover; border: 2px solid var(--primary-color);">
+                    {% else %}
+                      <img src="https://api.dicebear.com/7.x/adventurer/svg?seed={{ usr.username }}" class="rounded-circle" style="width: 40px; height: 40px; border: 2px solid var(--primary-color);">
+                    {% endif %}
+                    <div>
+                      <span class="fw-bold d-block">@{{ usr.username }}</span>
+                      <span class="text-muted small">{{ usr.first_name }} {{ usr.last_name }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="fw-semibold text-color">{{ usr.roll_number|default:"-" }}</td>
+                <td>{{ usr.get_course_display|default:"-" }}</td>
+                <td>{{ usr.email }}</td>
+                <td>
+                  {% if usr.role == 'ADMIN' or usr.is_superuser %}
+                    <span class="badge bg-danger">Administrator</span>
+                  {% else %}
+                    <span class="badge bg-primary">Student/User</span>
+                  {% endif %}
+                </td>
+                <td class="small">{{ usr.date_joined|date:"Y-m-d" }}</td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="{% url 'user_edit' usr.id %}" class="btn btn-sm btn-outline-primary" title="Edit User"><i class="fas fa-edit"></i></a>
+                    {% if usr != request.user %}
+                      <a href="{% url 'user_delete' usr.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete account @{{ usr.username }}? This action deletes all files and form records of this user and cannot be undone.')" title="Delete Account"><i class="fas fa-trash"></i></a>
+                    {% else %}
+                      <span class="text-muted small italic">Logged In</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted small mb-0">No matching accounts found in database records.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

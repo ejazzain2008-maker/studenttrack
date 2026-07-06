@@ -1,0 +1,58 @@
+{% extends 'public_base.html' %}
+
+{% block title %}About Us | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row align-items-center mb-5">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+      <div class="glass-container p-4">
+        <h2 class="fw-bold mb-3 text-primary">About StudentTrack</h2>
+        <p class="text-muted">
+          StudentTrack is built to bridge the gap between students and administration. Through a highly unified interface, students can track their profile files, review documents, and obtain dynamic status updates.
+        </p>
+        <p class="text-muted">
+          Administrators are equipped with complete user registration access, audit timelines, form status overrides, and system report downloads.
+        </p>
+        <div class="row g-3 mt-3">
+          <div class="col-6">
+            <h5 class="fw-bold text-secondary">Secure Sessions</h5>
+            <p class="text-muted small">Automatic path restrictions block non-authorized students from viewing administrative modules.</p>
+          </div>
+          <div class="col-6">
+            <h5 class="fw-bold text-secondary">SQLite Engine</h5>
+            <p class="text-muted small">Compact, reliable, and optimized database handling form fields and uploads efficiently.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-6 text-center">
+      <div class="p-4">
+        <h3 class="fw-bold mb-4">Meet the System Architecture</h3>
+        <div class="glass-card p-3 mb-3 text-start d-flex align-items-center gap-3">
+          <div class="fs-2 text-primary p-2 bg-light rounded"><i class="fab fa-python"></i></div>
+          <div>
+            <h6 class="fw-bold mb-0">Django Backend</h6>
+            <p class="text-muted small mb-0">Strong MVC structure utilizing secure URL routing and ORM middleware.</p>
+          </div>
+        </div>
+        <div class="glass-card p-3 mb-3 text-start d-flex align-items-center gap-3">
+          <div class="fs-2 text-warning p-2 bg-light rounded"><i class="fab fa-bootstrap"></i></div>
+          <div>
+            <h6 class="fw-bold mb-0">Bootstrap 5 Frontend</h6>
+            <p class="text-muted small mb-0">Completely responsive grids that fold automatically on mobile screens.</p>
+          </div>
+        </div>
+        <div class="glass-card p-3 text-start d-flex align-items-center gap-3">
+          <div class="fs-2 text-info p-2 bg-light rounded"><i class="fas fa-database"></i></div>
+          <div>
+            <h6 class="fw-bold mb-0">SQLite Engine</h6>
+            <p class="text-muted small mb-0">Local storage repository holding forms, accounts, and upload references.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

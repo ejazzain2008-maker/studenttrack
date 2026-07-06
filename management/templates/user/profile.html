@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-4" style="max-width: 800px;">
+  <div class="glass-container text-center p-5">
+    
+    <!-- Profile Header / Avatar -->
+    <div class="position-relative d-inline-block mb-4">
+      {% if request.user.profile_picture %}
+        <img src="{{ request.user.profile_picture.url }}" class="rounded-circle border border-primary shadow" style="width: 140px; height: 140px; object-fit: cover;">
+      {% else %}
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed={{ request.user.username }}" class="rounded-circle border border-primary shadow" style="width: 140px; height: 140px;">
+      {% endif %}
+      <span class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 px-3 fw-bold" style="font-size: 0.8rem; transform: translate(-10%, -10%);">
+        {{ request.user.role }}
+      </span>
+    </div>
+
+    <!-- Personal Name/Username -->
+    <h3 class="fw-bold mb-1">{{ request.user.first_name }} {{ request.user.last_name }}</h3>
+    <p class="text-muted mb-3">@{{ request.user.username }}</p>
+
+    <!-- Bio Card -->
+    {% if request.user.bio %}
+      <div class="p-3 mb-4 rounded border border-secondary bg-light-opacity text-start">
+        <span class="d-block text-secondary small fw-semibold mb-1">About Me</span>
+        <p class="mb-0 text-color small">{{ request.user.bio }}</p>
+      </div>
+    {% else %}
+      <p class="text-muted small italic mb-4">No bio details provided yet. Click edit profile to add yours!</p>
+    {% endif %}
+
+    <!-- Technical Account Details Grid -->
+    <div class="row g-3 text-start mb-4">
+      {% if request.user.role == 'STUDENT' %}
+        <div class="col-sm-6">
+          <div class="p-3 border border-primary rounded" style="background: rgba(99,102,241,0.03);">
+            <span class="text-muted small d-block"><i class="fas fa-id-card me-1"></i> Student Roll Number</span>
+            <span class="fw-bold text-primary fs-5">{{ request.user.roll_number|default:"Not Generated" }}</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-3 border border-primary rounded" style="background: rgba(99,102,241,0.03);">
+            <span class="text-muted small d-block"><i class="fas fa-graduation-cap me-1"></i> Enrolled Course</span>
+            <span class="fw-bold text-primary fs-5">{{ request.user.get_course_display|default:"Not Assigned" }}</span>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="col-sm-6">
+        <div class="p-3 border rounded">
+          <span class="text-muted small d-block"><i class="fas fa-envelope me-1"></i> Email Address</span>
+          <span class="fw-bold small">{{ request.user.email }}</span>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="p-3 border rounded">
+          <span class="text-muted small d-block"><i class="fas fa-phone-alt me-1"></i> Phone Number</span>
+          <span class="fw-bold small">{{ request.user.phone_number|default:"Not Provided" }}</span>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="p-3 border rounded">
+          <span class="text-muted small d-block"><i class="fas fa-calendar-check me-1"></i> Registered On</span>
+          <span class="fw-bold small">{{ request.user.date_joined|date:"F d, Y" }}</span>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="p-3 border rounded">
+          <span class="text-muted small d-block"><i class="fas fa-user-shield me-1"></i> Account Authority</span>
+          <span class="fw-bold small">{{ request.user.get_role_display }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{% url 'edit_profile' %}" class="btn btn-gradient px-4"><i class="fas fa-user-edit me-2"></i> Edit Profile</a>
+      <a href="{% url 'settings' %}" class="btn btn-outline-secondary px-4"><i class="fas fa-cog me-2"></i> Account Settings</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-light-opacity {
+    background: rgba(99, 102, 241, 0.02);
+  }
+</style>
+{% endblock %}

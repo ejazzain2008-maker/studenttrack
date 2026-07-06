@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2 class="fw-bold"><i class="fas fa-search text-primary me-2"></i> Search Results</h2>
+      <p class="text-muted">Showing results for: <span class="fw-bold text-color">"{{ query }}"</span></p>
+    </div>
+  </div>
+
+  {% if not query %}
+    <div class="glass-container text-center py-5">
+      <p class="text-muted mb-0">Please enter a search query in the header search box.</p>
+    </div>
+  {% else %}
+    <!-- Check if absolutely nothing matches -->
+    {% if not users_results and not files_results and not records_results and not logs_results %}
+      <div class="glass-container text-center py-5">
+        <div class="fs-1 text-muted mb-3"><i class="fas fa-search-minus"></i></div>
+        <p class="text-muted mb-0">No matches found in the system for your query.</p>
+      </div>
+    {% else %}
+      
+      <!-- Users Results (Admin Only) -->
+      {% if is_admin and users_results %}
+        <div class="glass-container mb-4">
+          <h4 class="fw-bold text-primary mb-3"><i class="fas fa-users-cog me-2"></i> Matched Users ({{ users_results|length }})</h4>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for usr in users_results %}
+                  <tr>
+                    <td class="fw-bold">{{ usr.username }}</td>
+                    <td>{{ usr.email }}</td>
+                    <td><span class="badge bg-secondary">{{ usr.get_role_display }}</span></td>
+                    <td>
+                      <a href="{% url 'user_edit' usr.id %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i> Edit</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Files Results (Both) -->
+      {% if files_results %}
+        <div class="glass-container mb-4">
+          <h4 class="fw-bold text-info mb-3"><i class="fas fa-file-upload me-2"></i> Matched Documents ({{ files_results|length }})</h4>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  {% if is_admin %}<th>Uploaded By</th>{% endif %}
+                  <th>Uploaded At</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for fl in files_results %}
+                  <tr>
+                    <td>
+                      <span class="fw-bold">{{ fl.title }}</span>
+                      <div class="small text-muted text-truncate" style="max-width: 300px;">{{ fl.description }}</div>
+                    </td>
+                    {% if is_admin %}<td>{{ fl.user.username }}</td>{% endif %}
+                    <td class="small">{{ fl.uploaded_at|date:"M d, Y" }}</td>
+                    <td>
+                      <a href="{{ fl.file.url }}" target="_blank" class="btn btn-sm btn-outline-info me-1"><i class="fas fa-eye"></i></a>
+                      <a href="{% url 'delete_file' fl.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Records Results (Both) -->
+      {% if records_results %}
+        <div class="glass-container mb-4">
+          <h4 class="fw-bold text-success mb-3"><i class="fas fa-database me-2"></i> Matched Form Records ({{ records_results|length }})</h4>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Category</th>
+                  {% if is_admin %}<th>User</th>{% endif %}
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for rec in records_results %}
+                  <tr>
+                    <td>#{{ rec.id }}</td>
+                    <td>
+                      <span class="fw-bold">{{ rec.category }}</span>
+                      <div class="small text-muted text-truncate" style="max-width: 300px;">{{ rec.details }}</div>
+                    </td>
+                    {% if is_admin %}<td>{{ rec.user.username }}</td>{% endif %}
+                    <td>
+                      {% if rec.status == 'Pending' %}
+                        <span class="badge-pending">Pending</span>
+                      {% elif rec.status == 'Approved' %}
+                        <span class="badge-approved">Approved</span>
+                      {% else %}
+                        <span class="badge-rejected">Rejected</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <a href="{% url 'record_edit' rec.id %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i> Edit</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Log Results (Admin Only) -->
+      {% if is_admin and logs_results %}
+        <div class="glass-container">
+          <h4 class="fw-bold text-secondary mb-3"><i class="fas fa-history me-2"></i> Matched Audit Logs ({{ logs_results|length }})</h4>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>User</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in logs_results %}
+                  <tr>
+                    <td class="small">{{ log.timestamp|date:"Y-m-d H:i" }}</td>
+                    <td class="fw-bold">{{ log.user.username|default:"Anonymous" }}</td>
+                    <td class="small">{{ log.action }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

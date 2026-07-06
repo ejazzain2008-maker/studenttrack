@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}StudentTrack - Student Management System{% endblock %}</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- Google Fonts Outfit -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Custom Styles -->
+  <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Django Messages (Alerts Popup) -->
+  {% if messages %}
+    <div class="django-alerts">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="dashboard-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="glass-sidebar shadow-sm">
+      <div class="sidebar-logo">
+        <i class="fas fa-graduation-cap"></i> StudentTrack
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <a href="{% url 'dashboard' %}">
+            <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+          </a>
+        </li>
+
+        {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+          <!-- ADMIN SIDEBAR LINKS -->
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}">
+            <a href="{% url 'user_management' %}">
+              <i class="fas fa-users-cog"></i> <span>User Management</span>
+            </a>
+          </li>
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'data_management' %}active{% endif %}">
+            <a href="{% url 'data_management' %}">
+              <i class="fas fa-database"></i> <span>Data Management</span>
+            </a>
+          </li>
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'activity_logs' %}active{% endif %}">
+            <a href="{% url 'activity_logs' %}">
+              <i class="fas fa-history"></i> <span>Activity Logs</span>
+            </a>
+          </li>
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'messages' %}active{% endif %}">
+            <a href="{% url 'messages' %}">
+              <i class="fas fa-inbox"></i> <span>Messages</span>
+            </a>
+          </li>
+        {% else %}
+          <!-- STUDENT SIDEBAR LINKS -->
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+            <a href="{% url 'profile' %}">
+              <i class="fas fa-user-circle"></i> <span>My Profile</span>
+            </a>
+          </li>
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'upload_files' %}active{% endif %}">
+            <a href="{% url 'upload_files' %}">
+              <i class="fas fa-file-upload"></i> <span>Upload Files</span>
+            </a>
+          </li>
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'feedback' %}active{% endif %}">
+            <a href="{% url 'feedback' %}">
+              <i class="fas fa-star-half-alt"></i> <span>Feedback</span>
+            </a>
+          </li>
+          <li class="sidebar-item {% if request.resolver_match.url_name == 'help_center' %}active{% endif %}">
+            <a href="{% url 'help_center' %}">
+              <i class="fas fa-question-circle"></i> <span>Help Center</span>
+            </a>
+          </li>
+        {% endif %}
+
+        <!-- COMMON LINKS -->
+        <li class="sidebar-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+          <a href="{% url 'reports' %}">
+            <i class="fas fa-file-alt"></i> <span>Reports</span>
+          </a>
+        </li>
+        <li class="sidebar-item {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+          <a href="{% url 'analytics' %}">
+            <i class="fas fa-chart-line"></i> <span>Analytics</span>
+          </a>
+        </li>
+        <li class="sidebar-item {% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+          <a href="{% url 'history' %}">
+            <i class="fas fa-user-clock"></i> <span>My History</span>
+          </a>
+        </li>
+        <li class="sidebar-item {% if request.resolver_match.url_name == 'settings' or request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+          <a href="{% url 'settings' %}">
+            <i class="fas fa-cog"></i> <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="{% url 'profile' %}" class="sidebar-profile">
+          {% if request.user.profile_picture %}
+            <img src="{{ request.user.profile_picture.url }}" alt="{{ request.user.username }}">
+          {% else %}
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed={{ request.user.username }}" alt="Default Avatar">
+          {% endif %}
+          <div class="sidebar-profile-info">
+            <span class="sidebar-profile-name">{{ request.user.first_name|default:request.user.username }}</span>
+            <span class="sidebar-profile-role">{{ request.user.get_role_display }}</span>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Content Container -->
+    <main class="dashboard-content">
+      <!-- Mobile header sticky bar -->
+      <header class="mobile-header d-lg-none glass-card mb-4">
+        <button id="toggle-sidebar" class="toggle-sidebar-btn">
+          <i class="fas fa-bars"></i>
+        </button>
+        <span class="fw-bold"><i class="fas fa-graduation-cap"></i> StudentTrack</span>
+        <a href="{% url 'profile' %}" class="text-decoration-none">
+          {% if request.user.profile_picture %}
+            <img src="{{ request.user.profile_picture.url }}" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+          {% else %}
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed={{ request.user.username }}" class="rounded-circle" style="width: 32px; height: 32px;">
+          {% endif %}
+        </a>
+      </header>
+
+      <!-- Top Dashboard Header (Search, Alerts, Light/Dark toggle) -->
+      <div class="row align-items-center mb-4 no-print d-none d-lg-flex">
+        <div class="col-md-6">
+          <form action="{% url 'search' %}" method="GET" class="d-flex">
+            <div class="input-group">
+              <span class="input-group-text bg-transparent border-end-0 border-secondary"><i class="fas fa-search text-muted"></i></span>
+              <input type="search" name="q" class="form-control border-start-0 border-secondary" placeholder="Search users, records, or logs..." value="{{ query|default:'' }}">
+            </div>
+          </form>
+        </div>
+        
+        <div class="col-md-6 d-flex justify-content-end align-items-center gap-3">
+          <!-- Notification Bell -->
+          <a href="{% url 'notifications' %}" class="btn btn-outline-secondary position-relative rounded-circle p-2" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-bell"></i>
+            {% if unread_notifications_count > 0 %}
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                {{ unread_notifications_count }}
+              </span>
+            {% endif %}
+          </a>
+          
+          <!-- Theme Toggle -->
+          <button id="theme-toggle" class="btn btn-outline-secondary rounded-circle p-2" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-moon"></i>
+          </button>
+          
+          <!-- Quick Log out -->
+          <a href="{% url 'logout' %}" class="btn btn-gradient px-3"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+
+      <!-- Main Dashboard dynamic content blocks -->
+      <div class="animate-fade-in">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JavaScript -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

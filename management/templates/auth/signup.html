@@ -1,0 +1,80 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Create Account | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-5" style="max-width: 500px;">
+  <div class="glass-container">
+    <div class="text-center mb-4">
+      <h3 class="fw-bold text-primary"><i class="fas fa-user-plus me-2"></i> Register Student</h3>
+      <p class="text-muted small">Create a free student portal account</p>
+    </div>
+    
+    <form action="{% url 'signup' %}" method="POST">
+      {% csrf_token %}
+      
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">First Name</label>
+          <input type="text" name="first_name" class="form-control" placeholder="Alice">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Last Name</label>
+          <input type="text" name="last_name" class="form-control" placeholder="Smith">
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Username</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-user-circle text-muted"></i></span>
+          <input type="text" name="username" class="form-control border-start-0" placeholder="asmith" required>
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Email Address</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+          <input type="email" name="email" class="form-control border-start-0" placeholder="alice@example.com" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Academic Course</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-graduation-cap text-muted"></i></span>
+          <select name="course" class="form-select border-start-0" required>
+            <option value="" disabled selected>Choose your course...</option>
+            {% for code, name in courses %}
+              <option value="{{ code }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-key text-muted"></i></span>
+          <input type="password" name="password" class="form-control border-start-0" placeholder="Min. 8 characters" required>
+        </div>
+      </div>
+      
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Confirm Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-shield text-muted"></i></span>
+          <input type="password" name="password_confirm" class="form-control border-start-0" placeholder="Re-enter password" required>
+        </div>
+      </div>
+      
+      <button type="submit" class="btn btn-gradient btn-lg w-100 mb-3"><i class="fas fa-check-circle me-2"></i> Register Account</button>
+      
+      <div class="text-center">
+        <span class="text-muted small">Already registered? <a href="{% url 'login' %}" class="text-decoration-none fw-semibold">Log In</a></span>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} User Account | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-4" style="max-width: 600px;">
+  <div class="glass-container">
+    <div class="text-center mb-4">
+      <h3 class="fw-bold text-primary"><i class="fas fa-user-shield me-2"></i> {{ action }} User Account</h3>
+      <p class="text-muted small">Configure student or administrator details and platform access credentials</p>
+    </div>
+    
+    <form method="POST">
+      {% csrf_token %}
+      
+      <!-- Username (Only editable during Create) -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Username</label>
+        {% if action == 'Create' %}
+          <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+        {% else %}
+          <input type="text" class="form-control bg-light" value="{{ edit_user.username }}" readonly disabled>
+          <div class="form-text text-muted small">Usernames cannot be changed after registration.</div>
+        {% endif %}
+      </div>
+
+      <!-- Password (Only for Create) -->
+      {% if action == 'Create' %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Temporary Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Min. 8 characters" required>
+        </div>
+      {% endif %}
+
+      <!-- Names row -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">First Name</label>
+          <input type="text" name="first_name" class="form-control" placeholder="First Name" value="{{ edit_user.first_name|default:'' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Last Name</label>
+          <input type="text" name="last_name" class="form-control" placeholder="Last Name" value="{{ edit_user.last_name|default:'' }}">
+        </div>
+      </div>
+
+      <!-- Email Address -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="user@example.com" value="{{ edit_user.email|default:'' }}" required>
+      </div>
+
+      <!-- Role Selection -->
+      <div class="mb-4">
+        <label class="form-label fw-semibold">System Authority Role</label>
+        <select name="role" class="form-select" required>
+          <option value="STUDENT" {% if edit_user.role == 'STUDENT' %}selected{% endif %}>Student / User (Regular Privileges)</option>
+          <option value="ADMIN" {% if edit_user.role == 'ADMIN' %}selected{% endif %}>Administrator (Full Access Control)</option>
+        </select>
+        <div class="form-text text-muted small">Admins gain full access to database record managers and timeline logs.</div>
+      </div>
+
+      <!-- Student Academic Details (Roll Number and Course) -->
+      <div id="student-fields" class="mb-4 border border-secondary p-3 rounded" style="background: rgba(255,255,255,0.02);">
+        <h6 class="fw-bold mb-3"><i class="fas fa-graduation-cap me-1"></i> Student Academic Fields</h6>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Roll Number</label>
+          <input type="text" name="roll_number" class="form-control" placeholder="Leave blank to auto-generate" value="{{ edit_user.roll_number|default:'' }}">
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold">Academic Course</label>
+          <select name="course" class="form-select">
+            <option value="" selected>Not Assigned / None</option>
+            {% for code, name in courses %}
+              <option value="{{ code }}" {% if edit_user.course == code %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const roleSelect = document.querySelector('select[name="role"]');
+          const studentFields = document.getElementById('student-fields');
+          
+          function toggleStudentFields() {
+            if (roleSelect.value === 'ADMIN') {
+              studentFields.style.display = 'none';
+            } else {
+              studentFields.style.display = 'block';
+            }
+          }
+          
+          if (roleSelect && studentFields) {
+            roleSelect.addEventListener('change', toggleStudentFields);
+            toggleStudentFields(); // Run on load
+          }
+        });
+      </script>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-gradient btn-lg flex-grow-1"><i class="fas fa-check-circle me-1"></i> {{ action }} Account</button>
+        <a href="{% url 'user_management' %}" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

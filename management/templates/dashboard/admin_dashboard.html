@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Title -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2 class="fw-bold">Administrator Control Center</h2>
+      <p class="text-muted">Overview of system operations, student records, and platform health metrics.</p>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3 col-sm-6">
+      <div class="glass-card metric-card">
+        <div>
+          <span class="text-muted small fw-semibold">Total Students</span>
+          <h2 class="fw-bold mb-0 mt-1">{{ total_students }}</h2>
+        </div>
+        <div class="metric-icon text-primary"><i class="fas fa-user-graduate"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="glass-card metric-card">
+        <div>
+          <span class="text-muted small fw-semibold">Total Files Uploaded</span>
+          <h2 class="fw-bold mb-0 mt-1">{{ total_files }}</h2>
+        </div>
+        <div class="metric-icon text-info" style="background: rgba(13,202,240,0.15);"><i class="fas fa-folder-open"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="glass-card metric-card">
+        <div>
+          <span class="text-muted small fw-semibold">Data Records</span>
+          <h2 class="fw-bold mb-0 mt-1">{{ total_records }}</h2>
+        </div>
+        <div class="metric-icon text-success" style="background: rgba(40,167,69,0.15);"><i class="fas fa-file-invoice"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="glass-card metric-card">
+        <div>
+          <span class="text-muted small fw-semibold">Avg Feedback Rating</span>
+          <h2 class="fw-bold mb-0 mt-1">{{ feedback_avg }} / 5.0</h2>
+        </div>
+        <div class="metric-icon text-warning" style="background: rgba(255,193,7,0.15);"><i class="fas fa-star"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Pending Forms & Student Logs -->
+    <div class="col-xl-8">
+      <!-- User registrations / User CRUD quick link -->
+      <div class="glass-container mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0"><i class="fas fa-users-cog me-2"></i> Recent Registrations</h4>
+          <a href="{% url 'user_management' %}" class="btn btn-sm btn-outline-secondary">Manage Users</a>
+        </div>
+        {% if recent_users %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle border-0 mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Joined Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for usr in recent_users %}
+                  <tr>
+                    <td>
+                      <span class="fw-bold">{{ usr.username }}</span>
+                      {% if usr.first_name or usr.last_name %}
+                        <div class="small text-muted">{{ usr.first_name }} {{ usr.last_name }}</div>
+                      {% endif %}
+                    </td>
+                    <td>{{ usr.email }}</td>
+                    <td class="small">{{ usr.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                      <a href="{% url 'user_edit' usr.id %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No students registered yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Pending Records Manager -->
+      <div class="glass-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0"><i class="fas fa-database me-2"></i> Records Overview (Pending Approval)</h4>
+          <a href="{% url 'data_management' %}" class="btn btn-sm btn-outline-secondary">Manage Data</a>
+        </div>
+        
+        <div class="row g-2 mb-3">
+          <div class="col-4 text-center p-2 rounded bg-warning-light">
+            <span class="d-block text-warning small font-weight-bold">Pending</span>
+            <span class="fs-4 fw-bold">{{ forms_pending }}</span>
+          </div>
+          <div class="col-4 text-center p-2 rounded bg-success-light">
+            <span class="d-block text-success small font-weight-bold">Approved</span>
+            <span class="fs-4 fw-bold">{{ forms_approved }}</span>
+          </div>
+          <div class="col-4 text-center p-2 rounded bg-danger-light">
+            <span class="d-block text-danger small font-weight-bold">Rejected</span>
+            <span class="fs-4 fw-bold">{{ forms_rejected }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Audit timeline & feedback -->
+    <div class="col-xl-4">
+      <!-- Activity Audit Timeline -->
+      <div class="glass-container mb-4">
+        <h4 class="fw-bold mb-3"><i class="fas fa-history me-2"></i> Active Audit Log</h4>
+        {% if recent_activities %}
+          <div class="d-flex flex-column gap-2" style="max-height: 350px; overflow-y: auto;">
+            {% for log in recent_activities %}
+              <div class="p-2 border-bottom border-secondary">
+                <span class="fw-bold small">{{ log.user.username|default:"Anonymous" }}</span>
+                <span class="text-muted small">: {{ log.action }}</span>
+                <span class="d-block text-muted smaller mt-1"><i class="far fa-clock"></i> {{ log.timestamp|date:"M d, H:i" }} | IP: {{ log.ip_address }}</span>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="text-center mt-3 border-top pt-2">
+            <a href="{% url 'activity_logs' %}" class="text-decoration-none small fw-bold">View Full Activity Logs</a>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No system activities tracked yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Feedbacks Summary -->
+      <div class="glass-container">
+        <h4 class="fw-bold mb-3"><i class="fas fa-star me-2"></i> Recent Feedback</h4>
+        {% if recent_feedbacks %}
+          <div class="d-flex flex-column gap-2">
+            {% for fd in recent_feedbacks %}
+              <div class="p-2 border border-secondary rounded">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold small">{{ fd.user.username }}</span>
+                  <span class="text-warning small">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= fd.rating %}
+                        <i class="fas fa-star"></i>
+                      {% else %}
+                        <i class="far fa-star"></i>
+                      {% endif %}
+                    {% endfor %}
+                  </span>
+                </div>
+                <p class="text-muted small mb-0 text-truncate" title="{{ fd.comments }}">{{ fd.comments }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No user feedback received yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-warning-light { background: rgba(245,158,11,0.08); }
+  .bg-success-light { background: rgba(16,185,129,0.08); }
+  .bg-danger-light { background: rgba(239,68,68,0.08); }
+  .smaller { font-size: 0.75rem; }
+</style>
+{% endblock %}

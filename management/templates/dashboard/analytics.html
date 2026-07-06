@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}System Analytics | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2 class="fw-bold"><i class="fas fa-chart-line text-primary me-2"></i> System Analytics</h2>
+      <p class="text-muted">Graphical insights on form categories, feedback metrics, and platform usage.</p>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Chart 1: Ratings -->
+    <div class="col-lg-6">
+      <div class="glass-container h-100">
+        <h4 class="fw-bold mb-4 text-center">Feedback Ratings Breakdown</h4>
+        <div style="position: relative; height: 300px;">
+          <canvas id="ratingsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Records Status -->
+    <div class="col-lg-6">
+      <div class="glass-container h-100">
+        <h4 class="fw-bold mb-4 text-center">Forms Status Summary</h4>
+        <div style="position: relative; height: 300px;">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if is_admin %}
+    <!-- Admin Registration Timeline -->
+    <div class="row">
+      <div class="col-12">
+        <div class="glass-container">
+          <h4 class="fw-bold mb-3">Recently Joined Students</h4>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Email</th>
+                  <th>Joined Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for std in recent_joins %}
+                  <tr>
+                    <td class="fw-bold">{{ std.username }}</td>
+                    <td>{{ std.first_name }} {{ std.last_name }}</td>
+                    <td>{{ std.email }}</td>
+                    <td>{{ std.date_joined|date:"M d, Y H:i" }}</td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="4" class="text-muted text-center">No students joined yet.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // === Ratings Chart (Bar) ===
+    const ctxRatings = document.getElementById('ratingsChart').getContext('2d');
+    new Chart(ctxRatings, {
+      type: 'bar',
+      data: {
+        labels: {{ rating_chart_labels|safe }},
+        datasets: [{
+          label: 'Number of Reviews',
+          data: {{ rating_chart_values|safe }},
+          backgroundColor: 'rgba(99, 102, 241, 0.6)',
+          borderColor: 'rgb(99, 102, 241)',
+          borderWidth: 1,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 }
+          }
+        }
+      }
+    });
+
+    // === Status Chart (Pie/Doughnut) ===
+    const ctxStatus = document.getElementById('statusChart').getContext('2d');
+    new Chart(ctxStatus, {
+      type: 'doughnut',
+      data: {
+        labels: {{ status_chart_labels|safe }},
+        datasets: [{
+          data: {{ status_chart_values|safe }},
+          backgroundColor: [
+            'rgba(245, 158, 11, 0.7)',  // Pending - Yellow
+            'rgba(16, 185, 129, 0.7)', // Approved - Green
+            'rgba(239, 68, 68, 0.7)'    // Rejected - Red
+          ],
+          borderColor: [
+            'rgb(245, 158, 11)',
+            'rgb(16, 185, 129)',
+            'rgb(239, 68, 68)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

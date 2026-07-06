@@ -1,0 +1,71 @@
+{% extends 'public_base.html' %}
+{% load static %}
+
+{% block title %}Welcome | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <!-- Hero Section -->
+  <div class="row align-items-center mb-5 pb-5">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+      <h1 class="display-3 fw-bold mb-3" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        Manage Students with Ultimate Simplicity
+      </h1>
+      <p class="lead text-muted mb-4">
+        StudentTrack is a modern, glassmorphic student information system designed to organize courses, file uploads, feedback loops, and user profiles with premium UX.
+      </p>
+      <div class="d-flex gap-3">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="btn btn-gradient btn-lg px-4"><i class="fas fa-th-large me-2"></i> Go to Dashboard</a>
+        {% else %}
+          <a href="{% url 'signup' %}" class="btn btn-gradient btn-lg px-4">Get Started</a>
+          <a href="{% url 'about' %}" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6 text-center">
+      <div class="glass-container p-5 d-inline-block text-start position-relative border-2 border-primary" style="max-width: 500px; transform: rotate(-2deg); box-shadow: 0 20px 50px rgba(99,102,241,0.15);">
+        <span class="badge bg-primary mb-3">Release 2.0</span>
+        <h3 class="fw-bold mb-3"><i class="fas fa-magic text-primary me-2"></i> Clean UI Design</h3>
+        <p class="text-muted small">Experience frosted glass layouts, custom variables, automated session management, and responsive sidebars tailored for desktop and mobile devices.</p>
+        <div class="d-flex gap-2 align-items-center mt-4">
+          <div class="avatar-group d-flex">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Alice" class="rounded-circle border border-white" style="width: 32px; height: 32px; margin-right: -10px;">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Bob" class="rounded-circle border border-white" style="width: 32px; height: 32px; margin-right: -10px;">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Charlie" class="rounded-circle border border-white" style="width: 32px; height: 32px;">
+          </div>
+          <span class="text-muted small fw-semibold ms-2">Trusted by 5,000+ Students</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Grid -->
+  <div class="my-5 text-center">
+    <h2 class="fw-bold mb-5">Designed for the Modern Academic Workflow</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="glass-card p-4 h-100 text-start">
+          <div class="metric-icon mb-3"><i class="fas fa-shield-alt"></i></div>
+          <h4 class="fw-bold">Secure Auth</h4>
+          <p class="text-muted small">Integrated Django authentication utilizing secure password hashing, protection against route escalation, and session timeout controls.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card p-4 h-100 text-start">
+          <div class="metric-icon mb-3" style="background: rgba(236,72,153,0.15); color: var(--accent-color);"><i class="fas fa-cloud-upload-alt"></i></div>
+          <h4 class="fw-bold">File Storage</h4>
+          <p class="text-muted small">Supports direct form data submission and student file uploads with secure database persistence using SQLite engine.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card p-4 h-100 text-start">
+          <div class="metric-icon mb-3" style="background: rgba(16,185,129,0.15); color: #10b981;"><i class="fas fa-chart-bar"></i></div>
+          <h4 class="fw-bold">Analytics & Reports</h4>
+          <p class="text-muted small">Interactive dashboard charts powered by Chart.js, combined with clean print options for instant PDF data compilation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages Inbox | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2 class="fw-bold"><i class="fas fa-inbox text-primary me-2"></i> Messages Inbox</h2>
+      <p class="text-muted">
+        {% if is_admin %}
+          Manage student inquiries and contact forms submitted to administration.
+        {% else %}
+          View system reports, private inbox alerts, and transaction statuses.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="glass-container">
+    {% if is_admin %}
+      <!-- ADMIN CONTACT MESSAGE INBOX -->
+      <h4 class="fw-bold mb-4 text-primary">Inquiries Received</h4>
+      
+      {% if contact_messages %}
+        <div class="accordion accordion-flush" id="messagesAccordion">
+          {% for msg in contact_messages %}
+            <div class="accordion-item bg-transparent border-bottom border-secondary mb-3">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed bg-transparent text-color fw-bold d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#msgCollapse{{ msg.id }}">
+                  <div class="d-flex flex-column text-start">
+                    <span>{{ msg.subject }}</span>
+                    <span class="text-muted smaller fw-normal">From: {{ msg.name }} ({{ msg.email }})</span>
+                  </div>
+                  <span class="badge bg-secondary ms-auto me-3 small font-weight-normal">{{ msg.created_at|date:"M d, H:i" }}</span>
+                </button>
+              </h2>
+              <div id="msgCollapse{{ msg.id }}" class="accordion-collapse collapse" data-bs-parent="#messagesAccordion">
+                <div class="accordion-body text-color small bg-light-opacity p-3 rounded">
+                  <p class="fw-bold mb-1">Message Detail:</p>
+                  <p class="mb-3">{{ msg.message }}</p>
+                  <a href="mailto:{{ msg.email }}?subject=RE: {{ msg.subject }}" class="btn btn-sm btn-gradient"><i class="fas fa-reply me-1"></i> Reply via Email</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No contact forms submitted yet.</p>
+      {% endif %}
+      
+    {% else %}
+      <!-- STUDENT INBOX MESSAGE TIMELINE -->
+      <h4 class="fw-bold mb-4 text-primary">My Notifications & System Alerts</h4>
+      
+      {% if my_notifications %}
+        <div class="d-flex flex-column gap-3">
+          {% for note in my_notifications %}
+            <div class="p-3 border rounded border-secondary">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0 text-color">{{ note.title }}</h6>
+                <span class="text-muted smaller">{{ note.created_at|date:"M d, H:i" }}</span>
+              </div>
+              <p class="text-muted small mb-0">{{ note.message }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">Your inbox is currently empty.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .bg-light-opacity {
+    background: rgba(99, 102, 241, 0.02);
+  }
+  .smaller {
+    font-size: 0.75rem;
+  }
+</style>
+{% endblock %}

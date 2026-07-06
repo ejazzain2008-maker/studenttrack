@@ -1,0 +1,72 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Help Center | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-5" style="max-width: 800px;">
+  <div class="glass-container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold text-primary"><i class="fas fa-question-circle me-2"></i> Help Center</h2>
+      <p class="text-muted">Find answers to frequently asked questions about the student portal.</p>
+    </div>
+    
+    <div class="accordion accordion-flush" id="helpAccordion">
+      <!-- FAQ Item 1 -->
+      <div class="accordion-item bg-transparent border-bottom border-secondary mb-3">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed bg-transparent text-color fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+            How do I upload a document?
+          </button>
+        </h2>
+        <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+          <div class="accordion-body text-muted small">
+            Log in to your account, click on "Upload Files" in the sidebar, fill in a title and description, choose a file, and click "Upload". Your files will be saved in your account profile.
+          </div>
+        </div>
+      </div>
+      
+      <!-- FAQ Item 2 -->
+      <div class="accordion-item bg-transparent border-bottom border-secondary mb-3">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed bg-transparent text-color fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+            How is my profile data secured?
+          </button>
+        </h2>
+        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+          <div class="accordion-body text-muted small">
+            We use Django's industry-standard cryptographic password hashing and route verification controls. Regular students cannot access administrative panels or view other students' records.
+          </div>
+        </div>
+      </div>
+      
+      <!-- FAQ Item 3 -->
+      <div class="accordion-item bg-transparent border-bottom border-secondary mb-3">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed bg-transparent text-color fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+            Can I edit or delete my form submissions?
+          </button>
+        </h2>
+        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+          <div class="accordion-body text-muted small">
+            You can edit or delete a record if its status is still "Pending". Once an administrator approves or rejects it, you can no longer modify it without contacting support.
+          </div>
+        </div>
+      </div>
+      
+      <!-- FAQ Item 4 -->
+      <div class="accordion-item bg-transparent border-bottom border-secondary">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed bg-transparent text-color fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+            How do I toggle Dark Mode?
+          </button>
+        </h2>
+        <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+          <div class="accordion-body text-muted small">
+            Click on the Moon/Sun icon in the top header or navigate to Settings. Your preference will automatically persist in your local browser cache.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

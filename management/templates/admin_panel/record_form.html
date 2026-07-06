@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Form Record | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container my-4" style="max-width: 600px;">
+  <div class="glass-container">
+    <div class="text-center mb-4">
+      <h3 class="fw-bold text-primary"><i class="fas fa-file-invoice me-2"></i> {{ action }} Form Record</h3>
+      <p class="text-muted small">
+        {% if is_admin %}
+          Review student requests or manually log custom student database records
+        {% else %}
+          Edit your pending registration or academic details submission
+        {% endif %}
+      </p>
+    </div>
+    
+    <form method="POST">
+      {% csrf_token %}
+      
+      <!-- User Selection (Admin Only during Create/Edit) -->
+      {% if is_admin %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Target Student Profile</label>
+          {% if action == 'Create' %}
+            <select name="user_id" class="form-select" required>
+              <option value="" disabled selected>Select student user...</option>
+              {% for usr in users %}
+                <option value="{{ usr.id }}">@{{ usr.username }} ({{ usr.first_name }} {{ usr.last_name }})</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input type="text" class="form-control bg-light" value="@{{ record.user.username }} ({{ record.user.first_name }} {{ record.user.last_name }})" readonly disabled>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Category Select -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Form Category</label>
+        <select name="category" class="form-select" required>
+          <option value="" disabled>Select category...</option>
+          <option value="Enrollment Modification" {% if record.category == 'Enrollment Modification' %}selected{% endif %}>Enrollment Modification</option>
+          <option value="Course Registration" {% if record.category == 'Course Registration' %}selected{% endif %}>Course Registration</option>
+          <option value="Leave Request" {% if record.category == 'Leave Request' %}selected{% endif %}>Leave Request</option>
+          <option value="Scholarship Application" {% if record.category == 'Scholarship Application' %}selected{% endif %}>Scholarship Application</option>
+          <option value="Other Query" {% if record.category == 'Other Query' %}selected{% endif %}>Other Query</option>
+        </select>
+      </div>
+
+      <!-- Details Textarea -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Request/Record details</label>
+        <textarea name="details" class="form-control" rows="5" placeholder="Enter detailed query or status values..." required>{{ record.details }}</textarea>
+      </div>
+
+      <!-- Approval Status Selection (Admin Only) -->
+      {% if is_admin %}
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Approval status state</label>
+          <select name="status" class="form-select" required>
+            <option value="Pending" {% if record.status == 'Pending' %}selected{% endif %}>Pending review</option>
+            <option value="Approved" {% if record.status == 'Approved' %}selected{% endif %}>Approved / Confirmed</option>
+            <option value="Rejected" {% if record.status == 'Rejected' %}selected{% endif %}>Rejected / Cancelled</option>
+          </select>
+          <div class="form-text text-muted small">Updating status automatically emails/notifies the target student.</div>
+        </div>
+      {% endif %}
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-gradient btn-lg flex-grow-1"><i class="fas fa-check-circle me-1"></i> Save Record</button>
+        {% if is_admin %}
+          <a href="{% url 'data_management' %}" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+        {% else %}
+          <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

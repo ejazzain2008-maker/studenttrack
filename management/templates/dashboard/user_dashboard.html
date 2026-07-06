@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Greeting -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2 class="fw-bold">Welcome back, {{ request.user.first_name|default:request.user.username }}!</h2>
+      <p class="text-muted">Here is an overview of your current academic records and recent uploads.</p>
+    </div>
+  </div>
+
+  <!-- Metric Cards Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="glass-card metric-card">
+        <div>
+          <span class="text-muted small fw-semibold">My Uploaded Files</span>
+          <h2 class="fw-bold mb-0 mt-1">{{ user_files_count }}</h2>
+        </div>
+        <div class="metric-icon"><i class="fas fa-file-pdf"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card metric-card">
+        <div>
+          <span class="text-muted small fw-semibold">Form Submissions</span>
+          <h2 class="fw-bold mb-0 mt-1">{{ user_forms_count }}</h2>
+        </div>
+        <div class="metric-icon" style="background: rgba(16,185,129,0.15); color: #10b981;"><i class="fas fa-file-signature"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card metric-card">
+        <div>
+          <span class="text-muted small fw-semibold">Unread Alerts</span>
+          <h2 class="fw-bold mb-0 mt-1">{{ unread_count }}</h2>
+        </div>
+        <div class="metric-icon" style="background: rgba(239,68,68,0.15); color: #ef4444;"><i class="fas fa-bell"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Quick Form Submit & Recent Forms -->
+    <div class="col-xl-8">
+      <!-- Quick Submit Form Record -->
+      <div class="glass-container mb-4">
+        <h4 class="fw-bold text-primary mb-3"><i class="fas fa-edit me-2"></i> Submit Form Record</h4>
+        <form action="{% url 'record_create' %}" method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category</label>
+            <select name="category" class="form-select" required>
+              <option value="" disabled selected>Select category...</option>
+              <option value="Enrollment Modification">Enrollment Modification</option>
+              <option value="Course Registration">Course Registration</option>
+              <option value="Leave Request">Leave Request</option>
+              <option value="Scholarship Application">Scholarship Application</option>
+              <option value="Other Query">Other Query</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Form details / Request details</label>
+            <textarea name="details" class="form-control" rows="3" placeholder="Enter detailed query or enrolment details..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-gradient w-100"><i class="fas fa-paper-plane me-2"></i> Submit Form</button>
+        </form>
+      </div>
+
+      <!-- Recent Submissions Table -->
+      <div class="glass-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0"><i class="fas fa-file-signature me-2"></i> Recent Forms</h4>
+          <a href="{% url 'reports' %}" class="btn btn-sm btn-outline-secondary">View Report</a>
+        </div>
+        
+        {% if user_forms %}
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Category</th>
+                  <th>Submitted At</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for form in user_forms %}
+                  <tr>
+                    <td>#{{ form.id }}</td>
+                    <td><span class="fw-semibold">{{ form.category }}</span></td>
+                    <td class="small">{{ form.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                      {% if form.status == 'Pending' %}
+                        <span class="badge-pending">Pending</span>
+                      {% elif form.status == 'Approved' %}
+                        <span class="badge-approved">Approved</span>
+                      {% else %}
+                        <span class="badge-rejected">Rejected</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if form.status == 'Pending' %}
+                        <a href="{% url 'record_edit' form.id %}" class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-edit"></i></a>
+                        <a href="{% url 'record_delete' form.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this pending submission?')"><i class="fas fa-trash"></i></a>
+                      {% else %}
+                        <span class="text-muted small">Locked</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No forms submitted yet. Use the card above to submit your first form.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Recent Files & Unread Notifications -->
+    <div class="col-xl-4">
+      <!-- Recent Notifications -->
+      <div class="glass-container mb-4">
+        <h4 class="fw-bold text-secondary mb-3"><i class="fas fa-bell me-2"></i> Recent Notifications</h4>
+        {% if unread_notifications %}
+          <div class="d-flex flex-column gap-3">
+            {% for note in unread_notifications %}
+              <div class="p-3 rounded border border-secondary bg-light-opacity position-relative">
+                <h6 class="fw-bold mb-1" style="font-size: 0.9rem;">{{ note.title }}</h6>
+                <p class="text-muted small mb-0">{{ note.message }}</p>
+                <span class="text-muted smaller d-block mt-2">{{ note.created_at|timesince }} ago</span>
+                <a href="{% url 'mark_notification_read' note.id %}" class="position-absolute top-0 end-0 p-2 text-muted" title="Mark Read"><i class="fas fa-check"></i></a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No unread notifications. All caught up!</p>
+        {% endif %}
+      </div>
+
+      <!-- Recent Uploads Quicklist -->
+      <div class="glass-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0"><i class="fas fa-file-upload me-2"></i> Recent Uploads</h4>
+          <a href="{% url 'upload_files' %}" class="btn btn-sm btn-outline-secondary">Upload</a>
+        </div>
+        
+        {% if user_files %}
+          <div class="d-flex flex-column gap-2">
+            {% for file in user_files %}
+              <div class="d-flex justify-content-between align-items-center p-2 rounded border border-secondary">
+                <div class="overflow-hidden">
+                  <h6 class="fw-bold text-truncate mb-0" style="font-size: 0.85rem;">{{ file.title }}</h6>
+                  <span class="text-muted smaller">{{ file.uploaded_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="d-flex gap-1">
+                  <a href="{{ file.file.url }}" target="_blank" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a>
+                  <a href="{% url 'delete_file' file.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i></a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No files uploaded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-light-opacity {
+    background: rgba(99, 102, 241, 0.03);
+  }
+  .smaller {
+    font-size: 0.75rem;
+  }
+</style>
+{% endblock %}

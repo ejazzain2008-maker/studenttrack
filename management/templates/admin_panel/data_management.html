@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Management | StudentTrack{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Title -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+      <h2 class="fw-bold"><i class="fas fa-database text-primary me-2"></i> Data Management</h2>
+      <p class="text-muted">Review, edit, delete, and adjust approval states for all student submissions.</p>
+    </div>
+    <div class="col-md-6 d-flex justify-content-end">
+      <a href="{% url 'record_create' %}" class="btn btn-gradient btn-lg"><i class="fas fa-plus-circle me-2"></i> Create New Record</a>
+    </div>
+  </div>
+
+  <!-- Records Table List -->
+  <div class="glass-container">
+    <h4 class="fw-bold mb-3 text-secondary">Student Form Submissions ({{ records|length }})</h4>
+    
+    {% if records %}
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student User</th>
+              <th>Category</th>
+              <th>Details Summary</th>
+              <th>Status</th>
+              <th>Submitted Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in records %}
+              <tr>
+                <td>#{{ rec.id }}</td>
+                <td>
+                  <span class="fw-bold d-block">@{{ rec.user.username }}</span>
+                  <span class="text-muted small">{{ rec.user.email }}</span>
+                </td>
+                <td><span class="fw-semibold text-primary">{{ rec.category }}</span></td>
+                <td>
+                  <div class="small text-truncate" style="max-width: 250px;" title="{{ rec.details }}">
+                    {{ rec.details }}
+                  </div>
+                </td>
+                <td>
+                  {% if rec.status == 'Pending' %}
+                    <span class="badge-pending">Pending</span>
+                  {% elif rec.status == 'Approved' %}
+                    <span class="badge-approved">Approved</span>
+                  {% else %}
+                    <span class="badge-rejected">Rejected</span>
+                  {% endif %}
+                </td>
+                <td class="small">{{ rec.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="{% url 'record_edit' rec.id %}" class="btn btn-sm btn-outline-primary" title="Review Submission"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'record_delete' rec.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete form record #{{ rec.id }}?')" title="Delete Record"><i class="fas fa-trash"></i></a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted small mb-0">No student form submissions found in database.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
